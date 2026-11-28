@@ -175,7 +175,9 @@ local function AddFilter(root, f)
 end
 
 local function Sort()
-    if Filters.Get("sortROI") and S.Get("craftProfitList") and Prices.ProfitShown() then return SORT_ROI end
+    if Filters.Get("sortROI") and S.Get("craftProfitList") and S.Get("craftROI") and Prices.ProfitShown() then
+        return SORT_ROI
+    end
     if Filters.Get("sortProfit") and S.Get("craftProfitList") and Prices.ProfitShown() then return SORT_PROFIT end
     if Filters.Get("sortSkillUps") and S.Get("skillUpChances") then return SORT_SKILL_UPS end
     return SORT_CATEGORIES
@@ -207,8 +209,8 @@ local function SortMenu(root)
                 GameTooltip_AddNormalLine(tooltip, TEXT_SCAN_FIRST)
             end)
         end
-        local roiRadio = root:CreateRadio(TEXT_SORT_ROI, SortIs, SortBy, SORT_ROI)
-        if not Prices.ProfitShown() then
+        local roiRadio = S.Get("craftROI") and root:CreateRadio(TEXT_SORT_ROI, SortIs, SortBy, SORT_ROI)
+        if roiRadio and not Prices.ProfitShown() then
             roiRadio:SetEnabled(false)
             roiRadio:SetTooltip(function(tooltip)
                 GameTooltip_SetTitle(tooltip, TEXT_SORT_ROI)

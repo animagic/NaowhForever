@@ -17,6 +17,7 @@ local UNLEARNED = { name = ns.L("Unlearned"), key = "profUnlearnedCollapsed", cl
 local BEST = { name = ns.L("Best for Skill-ups"), key = LEARNED.key, closed = false }
 local PROFIT = { name = ns.L("Highest Profit"), key = LEARNED.key, closed = false }
 local ROI = { name = ns.L("Highest ROI"), key = LEARNED.key, closed = false }
+local FREE_ROI = math.huge
 local UNLEARNED_GROUPS = {
     { status = "ready", name = ns.L("Learnable now"), key = "profUnlearnedReadyCollapsed", closed = false, sub = true },
     { status = "later", name = ns.L("Needs more skill"), key = "profUnlearnedLaterCollapsed", closed = true, sub = true },
@@ -201,7 +202,8 @@ local function SortProfit()
 end
 
 local function SortROI()
-    return S.Get("craftProfit") and S.Get("craftProfitList") and not W.linked and Filters.Get("sortROI") and Prices.ProfitShown()
+    return S.Get("craftProfit") and S.Get("craftProfitList") and S.Get("craftROI") and not W.linked
+        and Filters.Get("sortROI") and Prices.ProfitShown()
 end
 
 local function KeepSkillUp(info)
@@ -218,7 +220,10 @@ local function KeepProfit(info)
 end
 
 local function KeepROI(info)
-    roiOf[info] = Prices.RecipeROI(info.recipeID, R.OutputItem(info.recipeID)) or false
+    local output, made = R.OutputItem(info.recipeID)
+    local roi = Prices.RecipeROI(info.recipeID, output, made)
+    if not roi and (Prices.RecipeProfit(info.recipeID, output, made) or 0) > 0 then roi = FREE_ROI end
+    roiOf[info] = roi or false
     return true
 end
 
